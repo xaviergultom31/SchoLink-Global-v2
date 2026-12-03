@@ -5,17 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SchoLink — Scholarships without borders</title>
   <meta name="description" content="Find international scholarships you can actually win, estimate the real cost after funding, and build a week-by-week plan. Free, private, and available in 27 languages.">
-  <meta name="theme-color" content="#08251c">
+  <meta name="theme-color" content="#6E2131">
   <meta name="color-scheme" content="light">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SchoLink — Scholarships without borders">
+  <meta property="og:description" content="Find the right pathway to study abroad. Scholarships, real costs and a plan — free, private, in 27 languages.">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/theme.css">
 </head>
 <body>
   <div id="app" role="main">
-    <div style="min-height:70vh;display:grid;place-items:center;color:#64766c;font:14px 'Segoe UI',system-ui,sans-serif">
+    <div style="min-height:70vh;display:grid;place-items:center;color:#6B5F68;font:14px 'Plus Jakarta Sans',system-ui,sans-serif">
       Loading SchoLink…
     </div>
   </div>
@@ -26,7 +39,7 @@
   <div class="toast-stack" aria-live="polite"></div>
 
   <noscript>
-    <div style="padding:24px;font-family:'Segoe UI',system-ui,sans-serif">
+    <div style="padding:24px;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
       <h1>SchoLink needs JavaScript</h1>
       <p>Enable JavaScript to use the profile, matching and cost calculator.</p>
     </div>
@@ -38,12 +51,13 @@
   <script src="assets/js/data-unis.js"></script>
   <script src="assets/js/data-expanded.js"></script>
   <script src="assets/js/data-prep.js"></script>
+  <script src="assets/js/data-extra.js"></script>
   <script src="assets/js/engine.js"></script>
   <script src="assets/js/admission-engine.js"></script>
   <script src="assets/js/ui.js"></script>
   <script src="assets/js/pages.js"></script>
   <script src="assets/js/app-pages.js"></script>
   <script src="assets/js/app.js"></script>
-  <script src="assets/js/grapesjs-editor.js?v=2"></script>
+  <script src="assets/js/editor.js"></script>
 </body>
 </html>

@@ -1,13 +1,15 @@
 /* SchoLink Global service worker — network-first, cache fallback. */
-const CACHE = "scholink-global-v8";
+const CACHE = "scholink-global-v10";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
+  "./assets/css/tokens.css", "./assets/css/site.css",
   "./assets/css/app.css", "./assets/css/theme.css",
   "./assets/js/i18n.js", "./assets/js/data.js", "./assets/js/data-id.js",
   "./assets/js/data-unis.js", "./assets/js/data-expanded.js", "./assets/js/data-prep.js",
+  "./assets/js/data-extra.js",
   "./assets/js/engine.js", "./assets/js/admission-engine.js",
   "./assets/js/ui.js", "./assets/js/pages.js", "./assets/js/app-pages.js", "./assets/js/app.js",
-  "./assets/js/grapesjs-editor.js?v=2",
+  "./assets/js/editor.js",
   "./assets/favicon.svg",
 ];
 

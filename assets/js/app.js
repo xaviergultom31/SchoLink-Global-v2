@@ -14,7 +14,7 @@
 
   const KEY = "scholink.global.v1";
   const APP_ROUTES = ["dashboard", "matches", "universities", "tracker", "prep", "consult", "report", "indonesia", "plan", "settings"];
-  const SITE_ROUTES = ["home", "destinations", "scholarships", "costs", "impact"];
+  const SITE_ROUTES = ["home", "destinations", "scholarships", "costs", "impact", "placement-test", "faq"];
 
   const DEFAULT_DRAFT = {
     name: "", origin: "id", regionType: "rural", connectivity: "mixed",
@@ -61,6 +61,8 @@
     aiCategory: "strategy",
     drawer: null,
     saver: false,
+    placementTest: "ielts",
+    placementAnswers: {},
   };
 
   /* --------------------------------------------------------------- storage */
@@ -70,6 +72,7 @@
         profile: state.profile, saved: state.saved, progress: state.progress,
         planTarget: state.planTarget, saver: state.saver,
         applications: state.applications || [],
+        placementTest: state.placementTest, placementAnswers: state.placementAnswers,
         lang: I.state.lang, currency: I.state.currency,
       }));
     } catch (e) { /* ignore */ }
@@ -86,6 +89,8 @@
       state.planTarget = d.planTarget || null;
       state.saver = !!d.saver;
       state.applications = d.applications || [];
+      state.placementTest = d.placementTest || "ielts";
+      state.placementAnswers = d.placementAnswers || {};
       if (d.lang) I.state.lang = d.lang;
       if (d.currency) I.state.currency = d.currency;
       document.body.classList.toggle("saver", state.saver);
@@ -139,12 +144,27 @@
         app.innerHTML = P.start(state);
         return;
       }
-      var page = A[effectiveRoute](state);
+      // Route name → AppPages export name (a few exports are renamed)
+      var PAGE_FN = {
+        prep: "prepCenter",
+        consult: "aiConsult",
+        indonesia: "indonesia",
+      };
+      var fnName = PAGE_FN[effectiveRoute] || effectiveRoute;
+      var fn = A[fnName];
+      if (typeof fn !== "function") {
+        app.innerHTML = P.header(state, "") +
+          '<main class="section"><div class="wrap">' +
+          P.emptyState("help", t("Page not available"), t("This section is not ready yet.")) +
+          "</div></main>" + P.footer();
+        return;
+      }
+      var page = fn(state);
       app.innerHTML = A.appShell(state, effectiveRoute, page);
     } else if (route === "start") {
       app.innerHTML = P.start(state);
     } else {
-      const map = { home: P.home, destinations: P.destinations, scholarships: P.scholarships, costs: P.costs, impact: P.impact };
+      const map = { home: P.home, destinations: P.destinations, scholarships: P.scholarships, costs: P.costs, impact: P.impact, "placement-test": P.placementTest, faq: P.faqPage };
       const page = (map[route] || P.home)(state);
       app.innerHTML = P.header(state, activeFor(route)) + page + P.footer();
     }
@@ -420,6 +440,38 @@
       case "clear-confirm": clearAll(); break;
       case "edit-profile": editProfile(); break;
       case "saver": state.saver = !state.saver; document.body.classList.toggle("saver", state.saver); save(); render(); break;
+      case "pt-select":
+        state.placementTest = el.getAttribute("data-value");
+        state.placementAnswers = {};
+        save(); render(); window.scrollTo(0, 0);
+        break;
+      case "pt-answer": {
+        var qid = Number(el.getAttribute("data-qid"));
+        var oid = Number(el.getAttribute("data-oid"));
+        if (state.placementAnswers[qid] !== undefined) break;
+        state.placementAnswers[qid] = oid;
+        save(); render();
+        break;
+      }
+      case "pt-reset":
+        state.placementAnswers = {};
+        save(); render(); window.scrollTo(0, 0);
+        break;
+      case "consult-submit": {
+        var cName = (document.getElementById("consultName") || {}).value || "";
+        var cEmail = (document.getElementById("consultEmail") || {}).value || "";
+        var cSubj = (document.getElementById("consultSubject") || {}).value || "";
+        var cMsg = (document.getElementById("consultMessage") || {}).value || "";
+        if (!String(cName).trim()) { U.toast(t("Please enter your name."), "warn"); return; }
+        if (!String(cMsg).trim()) { U.toast(t("Please enter a message."), "warn"); return; }
+        var wa = ((global.SCHO_EXTRA || {}).CONTACT || {}).whatsapp || "6281234567890";
+        var body = "Hello SchoLink, my name is " + cName + "." +
+          (cEmail ? " Email: " + cEmail + "." : "") +
+          " Subject: " + cSubj + ". Message: " + cMsg;
+        window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(body), "_blank");
+        U.toast(t("Opening WhatsApp…"));
+        break;
+      }
       default: break;
     }
   }

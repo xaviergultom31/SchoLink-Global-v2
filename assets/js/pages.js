@@ -35,7 +35,10 @@
     const links = [
       ["destinations", t("Destinations")],
       ["scholarships", t("Scholarships")],
-      ["costs", t("Costs")],
+      ["costs", t("Plan")],
+      ["universities", t("Universities")],
+      ["placement-test", t("Tests")],
+      ["faq", t("FAQ")],
       ["impact", t("Why SchoLink")],
     ];
     const profile = state.profile;
@@ -52,8 +55,8 @@
         <div class="site-tools">
           <label class="tool-select" title="${t("Language")}">${icon("language", "i-sm")}<select data-action="lang" aria-label="${t("Language")}">${langOptions()}</select></label>
           <label class="tool-select tool-select--cur" title="${t("Currency")}">${icon("walletCard", "i-sm")}<select data-action="currency" aria-label="${t("Currency")}">${curOptions()}</select></label>
-          <a class="btn btn--ghost btn--sm hide-sm" href="${profile ? "#/settings" : "#/start"}">${profile ? t("My profile") : t("Sign in")}</a>
-          <a class="btn btn--primary btn--sm" href="${profile ? "#/matches" : "#/start"}">${profile ? t("My matches") : t("Start free")}</a>
+          <a class="btn btn--ghost btn--sm" href="${profile ? "#/settings" : "#/start"}">${profile ? t("My profile") : t("Log in")}</a>
+          <a class="btn btn--primary btn--sm" href="${profile ? "#/matches" : "#/start"}">${profile ? t("My matches") : t("Sign up")}</a>
           <button class="icon-btn site-menu-btn" data-action="menu" aria-label="${t("Menu")}">${icon("menu", "i-sm")}</button>
         </div>
       </div>
@@ -65,23 +68,41 @@
   }
 
   function footer() {
+    const C = (global.SCHO_EXTRA && global.SCHO_EXTRA.CONTACT) || {};
     return `<footer class="site-foot">
       <div class="foot-grid">
         <div class="foot-brand">
           <a class="site-brand" href="#/"><span class="brand-mark">S</span><span class="brand-text"><b>SchoLink</b><small>${t("Scholarships without borders")}</small></span></a>
           <p>${t("A free, independent tool that helps students find scholarships, understand the real cost, and build a plan — wherever they live.")}</p>
         </div>
-        <div><h4>${t("Explore")}</h4><a href="#/destinations">${t("Destinations")}</a><a href="#/scholarships">${t("Scholarships")}</a><a href="#/costs">${t("Cost calculator")}</a></div>
-        <div><h4>${t("Learn")}</h4><a href="#/impact">${t("Why SchoLink")}</a><a href="#/start">${t("How it works")}</a><a href="#/impact">${t("Data & method")}</a></div>
-        <div><h4>${t("Languages")}</h4><p class="tiny">${t("Available in 27 languages, from Arabic to Vietnamese.")}</p>
+        <div>
+          <h4>${t("Destinations")}</h4>
+          <a href="#/destinations">${t("All destinations")}</a>
+          <a href="#/scholarships">${t("Scholarships")}</a>
+          <a href="#/universities">${t("Universities")}</a>
+          <a href="#/costs">${t("Cost calculator")}</a>
+        </div>
+        <div>
+          <h4>${t("Plan your studies")}</h4>
+          <a href="#/start">${t("How it works")}</a>
+          <a href="#/placement-test">${t("Placement tests")}</a>
+          <a href="#/prep">${t("Preparation center")}</a>
+          <a href="#/indonesia">${t("Indonesia routes")}</a>
+        </div>
+        <div>
+          <h4>${t("About & contact")}</h4>
+          <a href="#/impact">${t("Why SchoLink")}</a>
+          <a href="#/faq">${t("FAQ")}</a>
+          <a href="https://wa.me/${C.whatsapp || "6281234567890"}" target="_blank" rel="noopener">${t("WhatsApp us")}</a>
           <label class="tool-select tool-select--foot">${icon("language", "i-sm")}<select data-action="lang">${langOptions()}</select></label>
         </div>
       </div>
       <div class="foot-bottom">
         <span>© ${new Date().getFullYear()} SchoLink. ${t("Free for every student.")}</span>
-        <span class="tiny">${t("Costs and deadlines are indicative. Always confirm with the official provider.")}</span>
+        <span>${t("Costs and deadlines are indicative. Always confirm with the official provider.")}</span>
       </div>
-    </footer>`;
+    </footer>
+    <a class="wa-fab" href="https://wa.me/${C.whatsapp || "6281234567890"}?text=${encodeURIComponent("Hello SchoLink, I have a question about scholarships")}" target="_blank" rel="noopener" aria-label="${t("Chat on WhatsApp")}">${icon("messageCircle", "i-md")}</a>`;
   }
 
   /* ---------------------------------------------------------------- components */
@@ -210,180 +231,234 @@
   }
 
   /* -------------------------------------------------------------------- home */
+  /* -------------------------------------------------------------------- home */
   function home(state) {
-    const featured = ["chevening", "fulbright", "mext"].map((id) => E.byId(D.SCHOLARSHIPS, id)).filter(Boolean);
-    const topDests = ["uk", "us", "ca", "de", "jp", "kr"].map(dest);
+    const X = global.SCHO_EXTRA || {};
+    const featured = ["chevening", "fulbright", "mext", "daad", "lpdp", "australia-awards"]
+      .map((id) => E.byId(D.SCHOLARSHIPS, id)).filter(Boolean).slice(0, 6);
+    const topDests = ["uk", "de", "jp", "au", "ca", "nl"].map(dest).filter(Boolean);
     const mini = state.costMini;
     const mc = E.costEstimate(mini.dest, mini.level, { lifestyle: mini.lifestyle });
     const chev = E.byId(D.SCHOLARSHIPS, "chevening");
-    const chevDays = E.daysUntil(chev.deadline);
+    const chevDays = chev ? E.daysUntil(chev.deadline) : 0;
 
     return `<main>
+      <!-- ============================ HERO ============================ -->
       <section class="hero">
         <div class="hero-inner">
-          <div class="hero-copy">
-            <div class="hero-kicker">${icon("globe", "i-sm")}${t("For students from every postcode")}</div>
-            <h1>${t("Your future should not depend on where you were born.")}</h1>
-            <p class="lede">${t("Find scholarships you can actually win, see the real cost before you apply, and follow a plan that fits your life — in your language.")}</p>
-            <form class="search-card" data-form="search">
-              <div class="search-field"><label>${t("Where to")}</label><select data-search="dest">
-                <option value="Any">${t("Any destination")}</option>
-                ${D.DESTINATIONS.map((d) => `<option value="${d.id}"${state.filters.dest === d.id ? " selected" : ""}>${d.code} ${esc(d.name)}</option>`).join("")}
-              </select></div>
-              <div class="search-field"><label>${t("Level")}</label><select data-search="level">
-                ${["Any"].concat(D.LEVELS).map((l) => `<option value="${l}"${state.filters.level === l ? " selected" : ""}>${l === "Any" ? t("Any level") : l}</option>`).join("")}
-              </select></div>
-              <div class="search-field"><label>${t("Field")}</label><select data-search="field">
-                <option value="Any">${t("Any field")}</option>
-                ${D.FIELDS.map((f) => `<option value="${f.id}"${state.filters.field === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}
-              </select></div>
-              <button class="btn btn--primary search-btn" data-action="search">${t("Find scholarships")}${icon("arrow", "i-sm")}</button>
-            </form>
-            <div class="hero-meta">
-              <span>${icon("shield", "i-sm")}${t("Free, no account needed")}</span>
-              <span>${icon("download", "i-sm")}${t("Works offline")}</span>
-              <span>${icon("language", "i-sm")}${t("27 languages")}</span>
-            </div>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="globe-wrap">
-              <svg class="globe" viewBox="0 0 420 420">
-                <defs>
-                  <radialGradient id="gsphere" cx="38%" cy="32%" r="75%">
-                    <stop offset="0%" stop-color="#1d5b47"/><stop offset="55%" stop-color="#0e3a2c"/><stop offset="100%" stop-color="#08251c"/>
-                  </radialGradient>
-                  <linearGradient id="gline" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0bd"/><stop offset="1" stop-color="#d7a24a"/></linearGradient>
-                </defs>
-                <circle cx="210" cy="210" r="168" fill="url(#gsphere)"/>
-                <g fill="none" stroke="url(#gline)" stroke-opacity=".55" stroke-width="1.1">
-                  <circle cx="210" cy="210" r="168"/>
-                  <ellipse cx="210" cy="210" rx="168" ry="58"/>
-                  <ellipse cx="210" cy="210" rx="168" ry="112"/>
-                  <ellipse cx="210" cy="210" rx="58" ry="168"/>
-                  <ellipse cx="210" cy="210" rx="112" ry="168"/>
-                  <path d="M42 210h336M210 42v336"/>
-                </g>
-                <g fill="#e8d7ae">
-                  <circle cx="150" cy="150" r="3"/><circle cx="255" cy="128" r="2.4"/><circle cx="300" cy="215" r="3.4"/>
-                  <circle cx="130" cy="255" r="2.6"/><circle cx="205" cy="300" r="3"/><circle cx="245" cy="255" r="2.2"/>
-                  <circle cx="330" cy="160" r="2.2"/><circle cx="95" cy="190" r="2.2"/>
-                </g>
-                <g stroke="#7fe0bd" stroke-opacity=".5" stroke-width="1" fill="none">
-                  <path d="M150 150 Q200 120 255 128"/><path d="M255 128 Q290 170 300 215"/><path d="M130 255 Q170 300 205 300"/>
-                </g>
-              </svg>
-              <div class="float-card float-card--a"><span class="fc-label">${t("Fully funded")}</span><b>${t("Tuition + stipend")}</b><span class="fc-sub">${t("Chevening · UK")}</span></div>
-              <div class="float-card float-card--b"><span class="fc-label">${t("Estimated net cost")}</span><b>$0<small>${t("/year")}</small></b><span class="fc-sub">${t("After funding")}</span></div>
-              <div class="float-card float-card--c"><span class="fc-label">${t("Deadline")}</span><b>${I.date(chev.deadline)}</b><span class="fc-sub">${t("{n} days left", { n: chevDays })}</span></div>
-            </div>
+          <div class="hero-kicker">${icon("globe", "i-sm")}${t("Scholarships without borders")}</div>
+          <h1>${t("Find the right pathway to study")} <em>${t("abroad.")}</em></h1>
+          <p class="lede">${t("We help you find funding you can actually win, see the real cost before you apply, and follow a plan that fits your life — in your own language.")}</p>
+
+          <form class="hero-search" data-form="search">
+            ${icon("search", "hs-icon")}
+            <input type="search" id="heroSearch" placeholder="${t("Search {n} scholarships, universities or subjects", { n: D.SCHOLARSHIPS.length })}" data-action="filter-q" aria-label="${t("Search scholarships")}">
+            <button type="button" class="hs-btn" data-action="search">${t("Browse")} ${icon("arrow", "i-sm")}</button>
+          </form>
+
+          <div class="hero-nav-chips">
+            <a href="#/destinations">${icon("globe", "i-sm")}${t("Destinations")}</a>
+            <a href="#/scholarships">${icon("award", "i-sm")}${t("Scholarships")}</a>
+            <a href="#/universities">${icon("graduation", "i-sm")}${t("Universities")}</a>
+            <a href="#/placement-test">${icon("checkCircle", "i-sm")}${t("Free tests")}</a>
           </div>
         </div>
+
         <div class="hero-stats">
-          <div><b>${D.SCHOLARSHIPS.length}+</b><span>${t("curated scholarships")}</span></div>
+          <div><b>${D.SCHOLARSHIPS.length}</b><span>${t("curated scholarships")}</span></div>
           <div><b>${D.DESTINATIONS.length}</b><span>${t("study destinations")}</span></div>
           <div><b>${D.UNIVERSITIES.length}</b><span>${t("universities")}</span></div>
           <div><b>${I.LANGS.length}</b><span>${t("languages")}</span></div>
         </div>
       </section>
 
-      <section class="section">
-        <div class="section-head"><div><div class="eyebrow">${t("Where will you go?")}</div><h2>${t("Study somewhere that changes the maths.")}</h2></div>
-          <a class="btn btn--ghost" href="#/destinations">${t("All destinations")}${icon("arrow", "i-sm")}</a></div>
-        <div class="dest-grid">${topDests.map((d) => destCard(d, true)).join("")}</div>
-      </section>
-
-      <section class="section section--sand">
-        <div class="section-head"><div><div class="eyebrow">${t("Scholarships worth your time")}</div><h2>${t("Fully funded, open to international students.")}</h2>
-          <p>${t("Every listing includes the estimated cost after funding, so you can compare the real price.")}</p></div>
-          <a class="btn btn--ghost" href="#/scholarships">${t("Browse all scholarships")}${icon("arrow", "i-sm")}</a></div>
-        <div class="sch-grid">${featured.map((s) => schCard(s)).join("")}</div>
-      </section>
-
-      <section class="section">
-        <div class="calc-teaser">
-          <div class="calc-copy"><div class="eyebrow">${t("Cost estimator")}</div>
-            <h2>${t("Know the real cost before you fall in love with a university.")}</h2>
-            <p>${t("Tuition, rent, insurance, visa and flights — in one number. Adjust the lifestyle and see how much you would need to save each month.")}</p>
-            <a class="btn btn--primary" href="#/costs">${t("Open the calculator")}${icon("arrow", "i-sm")}</a>
-          </div>
-          <div class="calc-mini">
-            <div class="calc-mini-form">
-              <label>${t("Destination")}<select data-mini="dest">${D.DESTINATIONS.map((d) => `<option value="${d.id}"${mini.dest === d.id ? " selected" : ""}>${d.code} ${esc(d.name)}</option>`).join("")}</select></label>
-              <label>${t("Level")}<select data-mini="level">${D.LEVELS.map((l) => `<option value="${l}"${mini.level === l ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-              <label>${t("Lifestyle")}<select data-mini="lifestyle">
-                <option value="budget"${mini.lifestyle === "budget" ? " selected" : ""}>${t("Budget")}</option>
-                <option value="standard"${mini.lifestyle === "standard" ? " selected" : ""}>${t("Standard")}</option>
-                <option value="comfort"${mini.lifestyle === "comfort" ? " selected" : ""}>${t("Comfort")}</option>
-              </select></label>
+      <!-- ============================ WHY ============================ -->
+      <section class="section section--soft">
+        <div class="wrap">
+          <div class="section-head center">
+            <div>
+              <div class="eyebrow">${t("Why SchoLink")}</div>
+              <h2>${t("Six reasons students choose us")} <em>${t("over a search engine.")}</em></h2>
+              <p>${t("Not a directory. A decision tool built for students without a counsellor, a network, or a safety net.")}</p>
             </div>
-            <div class="calc-mini-result">
-              <span>${t("Estimated first-year total")}</span>
-              <b>${U.money(mc.total)}</b>
-              <div class="calc-mini-lines">
-                <span>${t("Tuition")}<b>${U.money(mc.tuition)}</b></span>
-                <span>${t("Living")}<b>${U.money(mc.living)}</b></span>
-                <span>${t("Other costs")}<b>${U.money(mc.insurance + mc.oneTime)}</b></span>
+          </div>
+          <div class="grid grid-3">
+            ${(X.WHY_ITEMS || []).map((w) => `<div class="lift">
+              <span class="lift-icon">${icon(w.i, "i-md")}</span>
+              <h3>${esc(w.t)}</h3>
+              <p>${esc(w.d)}</p>
+            </div>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= DESTINATIONS ======================= -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">${t("Explore destinations")}</div>
+              <h2>${t("Study somewhere that changes the maths.")}</h2>
+              <p>${t("Each destination has a different cost profile, funding landscape and visa route. Start with the one that fits how you want to live.")}</p>
+            </div>
+            <a class="btn btn--ghost" href="#/destinations">${t("All destinations")}${icon("arrow", "i-sm")}</a>
+          </div>
+          <div class="dest-grid">${topDests.map((d) => destCard(d, true)).join("")}</div>
+        </div>
+      </section>
+
+      <!-- ========================= FIELDS ========================== -->
+      <section class="section section--sand">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">${t("Popular study areas")}</div>
+              <h2>${t("Browse by field, not by course.")}</h2>
+              <p>${t("Funding is uneven across fields. See which areas attract the most scholarships — and where the competition is thinnest.")}</p>
+            </div>
+            <a class="btn btn--ghost" href="#/scholarships">${t("All scholarships")}${icon("arrow", "i-sm")}</a>
+          </div>
+          <div class="grid grid-4">
+            ${(X.STUDY_AREAS || []).map((a) => {
+              const count = D.SCHOLARSHIPS.filter((s) => s.fields.indexOf("*") >= 0 || s.fields.indexOf(a.id) >= 0).length;
+              return `<a class="lift" href="#/scholarships" data-action="filter" data-field="field" data-value="${a.id}" style="text-decoration:none">
+                <span class="lift-icon">${icon("bookOpen", "i-md")}</span>
+                <h3>${esc(a.t)}</h3>
+                <p>${esc(a.d)}</p>
+                <span class="chip mt-2">${t("{n} scholarships", { n: count })}</span>
+              </a>`;
+            }).join("")}
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= SCHOLARSHIPS ======================= -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">${t("Featured scholarships")}</div>
+              <h2>${t("Fully funded, open to international students.")}</h2>
+              <p>${t("Every listing shows the estimated net cost after the award, so you can compare the real price rather than the sticker price.")}</p>
+            </div>
+            <a class="btn btn--ghost" href="#/scholarships">${t("View all scholarships")}${icon("arrow", "i-sm")}</a>
+          </div>
+          <div class="sch-grid">${featured.map((s) => schCard(s)).join("")}</div>
+        </div>
+      </section>
+
+      <!-- ======================= COST CALCULATOR ==================== -->
+      <section class="section section--soft">
+        <div class="wrap">
+          <div class="feature-split">
+            <div>
+              <div class="eyebrow">${t("Cost estimator")}</div>
+              <h2 class="mt-1">${t("Know the real cost before you fall in love with a university.")}</h2>
+              <p class="lede">${t("Tuition, rent, insurance, visa and flights — in a single number. Adjust lifestyle and see what you would need to save each month.")}</p>
+              <div class="hero-actions" style="justify-content:flex-start;margin-top:24px">
+                <a class="btn btn--primary" href="#/costs">${t("Open the calculator")}${icon("arrow", "i-sm")}</a>
+                <a class="btn btn--ghost" href="#/destinations">${t("Compare destinations")}</a>
               </div>
-              <div class="tiny">${t("Estimates in {currency}. Actual costs vary by city and university.", { currency: I.state.currency })}</div>
+            </div>
+            <div class="card card--pad">
+              <div class="grid grid-3" style="gap:12px">
+                <label class="field" style="margin:0"><span>${t("Destination")}</span>
+                  <select class="select" data-mini="dest">${D.DESTINATIONS.map((d) => `<option value="${d.id}"${mini.dest === d.id ? " selected" : ""}>${d.code} ${esc(d.name)}</option>`).join("")}</select>
+                </label>
+                <label class="field" style="margin:0"><span>${t("Level")}</span>
+                  <select class="select" data-mini="level">${D.LEVELS.map((l) => `<option value="${l}"${mini.level === l ? " selected" : ""}>${l}</option>`).join("")}</select>
+                </label>
+                <label class="field" style="margin:0"><span>${t("Lifestyle")}</span>
+                  <select class="select" data-mini="lifestyle">
+                    <option value="budget"${mini.lifestyle === "budget" ? " selected" : ""}>${t("Budget")}</option>
+                    <option value="standard"${mini.lifestyle === "standard" ? " selected" : ""}>${t("Standard")}</option>
+                    <option value="comfort"${mini.lifestyle === "comfort" ? " selected" : ""}>${t("Comfort")}</option>
+                  </select>
+                </label>
+              </div>
+              <div style="margin-top:20px;padding:18px;border-radius:14px;background:var(--brand-tint)">
+                <span class="tiny" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-mid)">${t("Estimated first-year total")}</span>
+                <div style="font-size:32px;font-weight:800;letter-spacing:-.04em;color:var(--brand);line-height:1.1;margin-top:4px">${U.money(mc.total)}</div>
+                <div class="kv" style="margin-top:14px">
+                  <div><span>${t("Tuition")}</span><b>${U.money(mc.tuition)}</b></div>
+                  <div><span>${t("Living")}</span><b>${U.money(mc.living)}</b></div>
+                  <div><span>${t("Other costs")}</span><b>${U.money(mc.insurance + mc.oneTime)}</b></div>
+                </div>
+              </div>
+              <div class="tiny mt-2">${t("Estimates in {currency}. Actual costs vary by city and university.", { currency: I.state.currency })}</div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="section section--dark">
-        <div class="impact-split">
-          <div><div class="eyebrow eyebrow--light">${t("Why we built this")}</div>
-            <h2>${t("Talent is everywhere. Information is not.")}</h2>
-            <p>${t("Most scholarship advice assumes a counsellor, a fast connection and a family that has done this before. SchoLink assumes none of that.")}</p>
-            <a class="btn btn--light" href="#/impact">${t("Read our approach")}${icon("arrow", "i-sm")}</a></div>
-          <div class="impact-points">
-            <div><b>${t("One profile")}</b><span>${t("Grades, finances, language and location in one place.")}</span></div>
-            <div><b>${t("Real cost")}</b><span>${t("Net price after funding, not the sticker price.")}</span></div>
-            <div><b>${t("A plan")}</b><span>${t("Weekly steps from today to the deadline.")}</span></div>
-            <div><b>${t("Your language")}</b><span>${t("27 languages and an offline mode.")}</span></div>
+      <!-- ======================== HOW IT WORKS ====================== -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head center">
+            <div>
+              <div class="eyebrow">${t("How it works")}</div>
+              <h2>${t("Three steps from profile to funded application.")}</h2>
+              <p>${t("No account, no fee, and nothing leaves your device. You are always applying directly to the provider.")}</p>
+            </div>
+          </div>
+          <div class="steps-grid">
+            ${(X.STEPS || []).map((s, i) => `<div class="step-card">
+              <span class="step-num">${i + 1}</span>
+              <h3>${esc(s.t)}</h3>
+              <p>${esc(s.d)}</p>
+            </div>`).join("")}
+          </div>
+          <div class="cta-inline">
+            <div><b>${t("Not sure where you stand?")}</b><span>${t("Take a free placement test to see your starting point.")}</span></div>
+            <a class="btn btn--primary" href="#/placement-test">${t("Take a test")}${icon("arrow", "i-sm")}</a>
           </div>
         </div>
       </section>
 
-      <section class="section">
-        <div class="section-head"><div><div class="eyebrow">${t("New tools")}</div><h2>${t("Not just scholarships — everything you need to get in.")}</h2></div></div>
-        <div class="grid grid-3">
-          <div class="card card--pad"><div class="h3">${icon("graduation")}${t("University Discovery")}</div><p class="small muted mt-1">${t("Check your admission readiness for 80+ universities worldwide. IELTS per-category validation, pathway detection, and action plans.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/universities">${t("Explore universities")}</a></div>
-          <div class="card card--pad"><div class="h3">${icon("book")}${t("Preparation Center")}</div><p class="small muted mt-1">${t("IELTS prep modules, SAT/GRE/UTBK guides, personal statement masterclass, study plans, and interview practice.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/prep">${t("Start preparing")}</a></div>
-          <div class="card card--pad"><div class="h3">${icon("briefcase")}${t("Application Tracker")}</div><p class="small muted mt-1">${t("Track every application from research to acceptance. Set deadlines, update stages, and see your progress.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/tracker">${t("Track applications")}</a></div>
-          <div class="card card--pad"><div class="h3">${icon("sparkle")}${t("AI Consultation")}</div><p class="small muted mt-1">${t("Get instant guidance on applications, funding, tests, visas, and Indonesian admissions.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/consult">${t("Ask a question")}</a></div>
-          <div class="card card--pad"><div class="h3">${icon("wallet")}${t("Enhanced Cost Calculator")}</div><p class="small muted mt-1">${t("See every cost component: tuition, living, books, visa, residence permit, setup, and 36-month savings plans.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/costs">${t("Calculate costs")}</a></div>
-          <div class="card card--pad"><div class="h3">${icon("globe")}${t("Indonesian Admissions")}</div><p class="small muted mt-1">${t("SNBP, SNBT, UTBK preparation, domestic scholarships, and PTN/PTS admission routes.")}</p><a class="btn btn--sm btn--ghost mt-2" href="#/indonesia">${t("Indonesia routes")}</a></div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head"><div><div class="eyebrow">${t("How it works")}</div><h2>${t("From profile to funded application.")}</h2></div></div>
-        <div class="steps-grid">
-          <div class="step-card"><span class="step-num">01</span><h3>${t("Build your profile")}</h3><p>${t("Four short steps. No account, no fee, and nothing leaves your device.")}</p></div>
-          <div class="step-card"><span class="step-num">02</span><h3>${t("See your matches")}</h3><p>${t("Ranked by eligibility, funding and the cost you would actually pay.")}</p></div>
-          <div class="step-card"><span class="step-num">03</span><h3>${t("Follow the plan")}</h3><p>${t("Close your gaps, save the gap, and apply before the deadline.")}</p></div>
-        </div>
-      </section>
-
+      <!-- ========================= TOOLS =========================== -->
       <section class="section section--sand">
-        <div class="faq-wrap"><div><div class="eyebrow">${t("Questions")}</div><h2>${t("Good to know")}</h2></div>
-          <div class="faq">
-            <details open><summary>${t("Is SchoLink really free?")}</summary><p>${t("Yes. There is no account, no paywall and no commission. The prototype runs entirely in your browser.")}</p></details>
-            <details><summary>${t("How accurate are the costs?")}</summary><p>${t("They are planning estimates built from public tuition and living-cost ranges. Universities and cities vary, so verify before you commit.")}</p></details>
-            <details><summary>${t("Can I use it on a slow connection?")}</summary><p>${t("Yes. There are no images or web fonts, and you can switch on data-saver mode or save your plan for offline use.")}</p></details>
-            <details><summary>${t("Does SchoLink apply for me?")}</summary><p>${t("No. It prepares you and links to the official application. You always apply directly to the provider.")}</p></details>
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">${t("Beyond scholarships")}</div>
+              <h2>${t("Everything you need to actually get in.")}</h2>
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div class="lift"><span class="lift-icon">${icon("graduation", "i-md")}</span><h3>${t("University discovery")}</h3><p>${t("Check admission readiness for 80+ universities. Per-category test validation, pathway detection and action plans.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/universities">${t("Explore")}</a></div>
+            <div class="lift"><span class="lift-icon">${icon("book", "i-md")}</span><h3>${t("Preparation center")}</h3><p>${t("IELTS modules, SAT/GRE guides, personal statement masterclass, study plans and interview practice.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/prep">${t("Prepare")}</a></div>
+            <div class="lift"><span class="lift-icon">${icon("briefcase", "i-md")}</span><h3>${t("Application tracker")}</h3><p>${t("Track every application from research to acceptance. Set deadlines, update stages and watch progress.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/tracker">${t("Track")}</a></div>
+            <div class="lift"><span class="lift-icon">${icon("checkCircle", "i-md")}</span><h3>${t("Placement tests")}</h3><p>${t("Free diagnostic IELTS and SAT tests with an estimated score and a personalised study runway.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/placement-test">${t("Start test")}</a></div>
+            <div class="lift"><span class="lift-icon">${icon("globe", "i-md")}</span><h3>${t("Indonesia admissions")}</h3><p>${t("SNBP, SNBT, UTBK preparation, LPDP and domestic routes across 18+ Indonesian universities.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/indonesia">${t("Open")}</a></div>
+            <div class="lift"><span class="lift-icon">${icon("sparkle", "i-md")}</span><h3>${t("Consultation")}</h3><p>${t("Get instant guidance on applications, funding, tests, visas and Indonesian admissions.")}</p><a class="btn btn--sm btn--soft mt-2" href="#/consult">${t("Ask")}</a></div>
           </div>
         </div>
       </section>
 
-      <section class="cta-band">
-        <div><h2>${t("Your first match takes four minutes.")}</h2><p>${t("No account. No cost. Just a clearer next step.")}</p></div>
-        <a class="btn btn--primary btn--lg" href="#/start">${t("Start free")}${icon("arrow", "i-sm")}</a>
+      ${testimonialsSection()}
+
+      <!-- =========================== FAQ ============================ -->
+      ${faqSection()}
+
+      <!-- ========================== CONTACT ========================= -->
+      ${consultSection()}
+
+      <section class="section section--tight">
+        <div class="wrap">
+          <div class="cta-band">
+            <div>
+              <h2>${t("Ready to plan your pathway?")}</h2>
+              <p>${t("Build your profile, shortlist your matches, and leave with a clear next step and a deadline.")}</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a class="btn btn--accent btn--lg" href="#/start">${t("Start free")}${icon("arrow", "i-sm")}</a>
+              <a class="btn btn--light btn--lg" href="https://wa.me/${(X.CONTACT || {}).whatsapp || "6281234567890"}" target="_blank" rel="noopener">${t("Talk to us")}</a>
+            </div>
+          </div>
+        </div>
       </section>
     </main>`;
   }
-
   function stateLevel() {
     return "Master";
   }
@@ -721,8 +796,275 @@
     </div>`;
   }
 
+  /* ================================================== extra sections */
+  function testimonialsSection() {
+    var X = global.SCHO_EXTRA || {};
+    var items = X.TESTIMONIALS || [];
+    if (!items.length) return "";
+    return `<section class="section section--soft">
+      <div class="wrap">
+        <div class="section-head center">
+          <div>
+            <div class="eyebrow">${t("Student stories")}</div>
+            <h2>${t("Students who found their way.")}</h2>
+            <p>${t("Different islands, different fields, one thing in common: they started with an honest profile.")}</p>
+          </div>
+        </div>
+        <div class="testimonial-grid">
+          ${items.map(function (tm) {
+            return `<article class="testimonial-card">
+              <div class="tm-header">
+                <div class="tm-avatar">${esc(tm.name.charAt(0))}</div>
+                <div><div class="tm-name">${esc(tm.name)}</div><div class="tm-origin">${esc(tm.origin)}</div></div>
+                <span class="tm-score-badge">${tm.score}% ${t("match")}</span>
+              </div>
+              <p class="tm-quote">${esc(tm.quote)}</p>
+              <div class="tm-footer">
+                <span class="tm-sch">${esc(tm.scholarship)}</span>
+                <span class="tm-dest">${icon("pin", "i-sm")}${esc(tm.destination)}</span>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>
+        ${alumniSection()}
+      </div>
+    </section>`;
+  }
+
+  function alumniSection() {
+    var X = global.SCHO_EXTRA || {};
+    var data = X.ALUMNI_DESTINATIONS || [];
+    if (!data.length) return "";
+    return `<div class="card card--pad mt-3">
+      <div class="spread" style="margin-bottom:6px">
+        <div><div class="eyebrow">${t("Alumni destinations")}</div><h3 class="mt-1" style="font-size:20px">${t("Where SchoLink students end up.")}</h3></div>
+        <span class="tiny">${t("Share of placed students, 2024–2026")}</span>
+      </div>
+      <div class="alumni-chart mt-2">
+        ${data.map(function (a, i) {
+          return `<div class="alumni-row">
+            <div class="alumni-label"><b>${esc(a.region)}</b><span class="tiny">${esc(a.examples)}</span></div>
+            <div class="alumni-bar-wrap"><div class="alumni-bar" style="width:${a.percent}%;animation-delay:${i * 70}ms"></div></div>
+            <div class="alumni-pct">${a.percent}%</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }
+
+  function faqSection() {
+    var X = global.SCHO_EXTRA || {};
+    var items = (X.FAQ_ITEMS || []).slice(0, 6);
+    if (!items.length) return "";
+    return `<section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">${t("Frequently asked questions")}</div>
+            <h2>${t("The questions students ask us most.")}</h2>
+            <p>${t("Answered honestly, including the parts other services leave out.")}</p>
+          </div>
+          <a class="btn btn--ghost" href="#/faq">${t("View all FAQs")}${icon("arrow", "i-sm")}</a>
+        </div>
+        <div class="faq">
+          ${items.map(function (item, i) {
+            return `<details${i === 0 ? " open" : ""}><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`;
+          }).join("")}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function consultSection() {
+    var C = (global.SCHO_EXTRA || {}).CONTACT || {};
+    var wa = C.whatsapp || "6281234567890";
+    return `<section class="section section--sand">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">${t("Get in touch")}</div>
+            <h2>${t("Have questions? We can help.")}</h2>
+            <p>${t("Send a message or chat with us on WhatsApp for guidance on scholarships, tests and applications.")}</p>
+          </div>
+        </div>
+        <div class="consult-layout">
+          <div class="card card--pad consult-form">
+            <h3>${t("Send a message")}</h3>
+            <div class="field"><label for="consultName">${t("Your name")}</label><input class="input" id="consultName" placeholder="${t("e.g. Maria")}" autocomplete="off"></div>
+            <div class="field"><label for="consultEmail">${t("Email (optional)")}</label><input class="input" id="consultEmail" type="email" placeholder="${t("you@email.com")}"></div>
+            <div class="field"><label for="consultSubject">${t("Subject")}</label>
+              <select class="select" id="consultSubject">
+                <option>${t("Scholarship inquiry")}</option>
+                <option>${t("Test preparation")}</option>
+                <option>${t("University selection")}</option>
+                <option>${t("Application help")}</option>
+                <option>${t("Indonesia admissions")}</option>
+                <option>${t("Other")}</option>
+              </select>
+            </div>
+            <div class="field"><label for="consultMessage">${t("Message")}</label><textarea class="input" id="consultMessage" rows="4" placeholder="${t("Tell us how we can help…")}"></textarea></div>
+            <div class="consult-actions">
+              <button class="btn btn--primary" data-action="consult-submit">${t("Send via WhatsApp")}${icon("arrow", "i-sm")}</button>
+              <a class="btn btn--ghost" href="mailto:${esc(C.email || "hello@scholink.app")}">${icon("mail", "i-sm")}${t("Email instead")}</a>
+            </div>
+            <div class="consult-info">
+              <div class="ci-item">${icon("pin", "i-sm")}<span>${esc(C.location || "Jakarta, Indonesia")}</span></div>
+              <div class="ci-item">${icon("clock", "i-sm")}<span>${esc(C.hours || "Mon–Sat, 09:00–18:00 WIB")}</span></div>
+              <div class="ci-item">${icon("phone", "i-sm")}<span>${esc(C.phone || "+62 812-3456-7890")}</span></div>
+            </div>
+          </div>
+          <aside class="consult-side">
+            <div class="card card--pad">
+              <h3>${t("Quick links")}</h3>
+              <a href="#/scholarships">${icon("award", "i-sm")}${t("Browse scholarships")}</a>
+              <a href="#/costs">${icon("wallet", "i-sm")}${t("Cost calculator")}</a>
+              <a href="#/universities">${icon("graduation", "i-sm")}${t("University discovery")}</a>
+              <a href="#/placement-test">${icon("checkCircle", "i-sm")}${t("Placement tests")}</a>
+              <a href="#/prep">${icon("book", "i-sm")}${t("Preparation center")}</a>
+              <a href="https://wa.me/${wa}" target="_blank" rel="noopener">${icon("messageCircle", "i-sm")}${t("Chat on WhatsApp")}</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  /* ================================================== placement tests */
+  function placementTest(state) {
+    var X = global.SCHO_EXTRA || {};
+    var tests = X.PLACEMENT_TESTS || {};
+    var testId = state.placementTest || "ielts";
+    var test = tests[testId] || tests.ielts;
+    if (!test) return `<main>${pageHero(t("Placement tests"), t("Test your readiness"), "")}</main>`;
+
+    var answers = state.placementAnswers || {};
+    var total = test.questions.length;
+    var answered = test.questions.filter(function (q) { return answers[q.id] !== undefined; }).length;
+    var done = answered === total;
+
+    return `<main>
+      ${pageHero(t("Placement tests"), t("Where do you currently stand?"),
+        t("Take a short diagnostic in English or maths. You get an estimated score band and a realistic study runway."),
+        `<a class="btn btn--ghost" href="#/prep">${t("Preparation center")}${icon("arrow", "i-sm")}</a>`)}
+      <section class="section section--tight">
+        <div class="wrap">
+          <div class="pt-test-tabs">
+            ${Object.keys(tests).map(function (id) {
+              return `<button class="pt-tab${id === testId ? " active" : ""}" data-action="pt-select" data-value="${id}">${esc(tests[id].title)}</button>`;
+            }).join("")}
+          </div>
+
+          <div class="card pt-test-card">
+            <div class="pt-test-header">
+              <div>
+                <h2>${esc(test.title)}</h2>
+                <p class="small muted">${esc(test.description)}</p>
+              </div>
+              <div class="pt-meta">
+                ${badge(test.duration, "grey", "clock")}
+                ${badge(t("{n} questions", { n: total }), "outline")}
+              </div>
+            </div>
+
+            <div class="pt-questions">
+              ${test.questions.map(function (q, i) {
+                var sel = answers[q.id];
+                var show = sel !== undefined;
+                return `<div class="pt-question${show ? " answered" : ""}">
+                  <div class="pt-q-header"><span class="pt-q-num">${i + 1}</span><span class="pt-q-section">${esc(q.section)}</span></div>
+                  <p class="pt-q-text">${esc(q.question)}</p>
+                  <div class="pt-options">
+                    ${q.options.map(function (opt, oi) {
+                      var chosen = sel === oi;
+                      var isCorrect = oi === q.correct;
+                      var cls = show ? (isCorrect ? " correct" : (chosen ? " wrong" : "")) : "";
+                      return `<button class="pt-option${cls}" data-action="pt-answer" data-qid="${q.id}" data-oid="${oi}"${show ? " disabled" : ""}>
+                        <span class="pt-opt-letter">${String.fromCharCode(65 + oi)}</span>
+                        <span class="pt-opt-text">${esc(opt)}</span>
+                        ${show && isCorrect ? icon("checkCircle", "i-sm") : ""}
+                        ${show && chosen && !isCorrect ? icon("x", "i-sm") : ""}
+                      </button>`;
+                    }).join("")}
+                  </div>
+                  ${show ? `<div class="pt-explanation">${icon("info", "i-sm")}<span>${esc(q.explanation)}</span></div>` : ""}
+                </div>`;
+              }).join("")}
+            </div>
+
+            ${done ? ptResults(test, answers) : `<div class="pt-progress-bar">
+              <div class="pt-progress-info"><span>${t("Progress")} · ${answered}/${total}</span><span>${Math.round((answered / total) * 100)}%</span></div>
+              <div class="progress-line"><span style="width:${(answered / total) * 100}%"></span></div>
+            </div>`}
+          </div>
+        </div>
+      </section>
+    </main>`;
+  }
+
+  function ptResults(test, answers) {
+    var correct = test.questions.filter(function (q) { return answers[q.id] === q.correct; }).length;
+    var total = test.questions.length;
+    var pct = Math.round((correct / total) * 100);
+    var band = "", rec = "";
+    if (test.id === "ielts") {
+      if (pct >= 87) { band = "8.0+"; rec = t("Excellent. You are likely ready for IELTS 8.0+. Focus on fluency, cohesion and advanced academic vocabulary."); }
+      else if (pct >= 75) { band = "7.0–7.5"; rec = t("Strong. Target 7.0–7.5. Work on complex grammar and academic writing structure; allow 6–8 weeks."); }
+      else if (pct >= 50) { band = "6.0–6.5"; rec = t("Solid base. Target 6.0–6.5. Practise reading speed and essay planning; allow 10–12 weeks."); }
+      else { band = "5.0–5.5"; rec = t("More preparation needed. Focus on grammar fundamentals and daily reading; allow 12+ weeks before testing."); }
+    } else {
+      if (pct >= 83) { band = "1450+"; rec = t("Excellent. You are on track for a top SAT score. Focus on timing and the hardest problem sets."); }
+      else if (pct >= 67) { band = "1300–1450"; rec = t("Strong. Target 1300+. Review advanced algebra and reading inference questions; allow 8 weeks."); }
+      else if (pct >= 50) { band = "1100–1300"; rec = t("Good foundation. Target 1100–1300 with timed practice and weekly review; allow 12 weeks."); }
+      else { band = "below 1100"; rec = t("Build fundamentals first: core formulas, reading comprehension and grammar. Allow 16+ weeks."); }
+    }
+    return `<div class="pt-results card card--pad">
+      <div class="pt-results-header">
+        <div><h3>${t("Your results")}</h3><p class="small muted">${esc(test.title)} · ${t("diagnostic estimate")}</p></div>
+        ${ring(pct)}
+      </div>
+      <div class="pt-score-detail">
+        <div class="pt-stat"><b>${correct}/${total}</b><span>${t("correct")}</span></div>
+        <div class="pt-stat"><b>${pct}%</b><span>${t("score")}</span></div>
+        <div class="pt-stat pt-stat--highlight"><b>${esc(band)}</b><span>${t("estimated level")}</span></div>
+      </div>
+      <div class="pt-recommendation">${icon("sparkle", "i-sm")}<div><b>${t("Recommendation")}</b><p>${rec}</p></div></div>
+      <div class="pt-actions">
+        <button class="btn btn--ghost" data-action="pt-reset">${t("Retake test")}</button>
+        <a class="btn btn--primary" href="#/prep">${t("Start preparing")}${icon("arrow", "i-sm")}</a>
+      </div>
+    </div>`;
+  }
+
+  /* ================================================== dedicated FAQ page */
+  function faqPage() {
+    var X = global.SCHO_EXTRA || {};
+    var items = X.FAQ_ITEMS || [];
+    return `<main>
+      ${pageHero(t("FAQ"), t("Frequently asked questions"),
+        t("Everything about how SchoLink works, what it costs and how it protects your data."))}
+      <section class="section section--tight">
+        <div class="wrap">
+          <div class="faq-wrap">
+            <div>
+              <h2>${t("Still curious?")}</h2>
+              <p class="lede">${t("If your question is not here, send us a message — we answer every one personally.")}</p>
+              <a class="btn btn--primary mt-2" href="#/impact">${t("Contact us")}${icon("arrow", "i-sm")}</a>
+            </div>
+            <div class="faq">
+              ${items.map(function (item, i) {
+                return `<details${i < 2 ? " open" : ""}><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>`;
+  }
+
   global.Pages = {
     header, footer, home, destinations, scholarships, costs, impact, start,
+    placementTest, faqPage,
+    testimonialsSection, alumniSection, faqSection, consultSection,
     schCard, destCard, costBreakdown, reasonText, gapText, pageHero, emptyState, langOptions, curOptions,
   };
 })(window);
